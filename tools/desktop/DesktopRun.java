@@ -144,6 +144,8 @@ public class DesktopRun extends Platform {
                 int k = Integer.parseInt(s[0]);
                 ev.keyDown(k); Thread.sleep(Long.parseLong(s[1])); ev.keyUp(k);
             } else if (cmd.startsWith("shot ")) p.shot(cmd.substring(5));
+            else if (cmd.startsWith("d")) ev.keyDown(Integer.parseInt(cmd.substring(1)));
+            else if (cmd.startsWith("u")) ev.keyUp(Integer.parseInt(cmd.substring(1)));
             else if (cmd.startsWith("print ")) {
                 for (String f : cmd.substring(6).split(",")) {
                     String[] cf = f.split("\\.");

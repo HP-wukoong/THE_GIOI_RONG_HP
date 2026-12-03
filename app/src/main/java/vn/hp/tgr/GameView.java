@@ -487,7 +487,7 @@ final class GameView extends View {
         if (keyCount[i]++ == 0) {
             held.remove(Integer.valueOf(key));
             held.add(key);
-            EventLoop.get().keyDown(key);
+            if (singleKey) syncSingle(); else EventLoop.get().keyDown(key);
         }
     }
 
@@ -496,10 +496,23 @@ final class GameView extends View {
         if (i < 0 || keyCount[i] == 0) return;
         if (--keyCount[i] == 0) {
             held.remove(Integer.valueOf(key));
-            EventLoop.get().keyUp(key);
-            // game chỉ nhớ 1 phím: phím vừa nhả xóa luôn phím đang giữ -> bấm lại
-            if (singleKey && !held.isEmpty()) EventLoop.get().keyDown(held.get(held.size() - 1));
+            if (singleKey) syncSingle(); else EventLoop.get().keyUp(key);
         }
+    }
+
+    /** Phím đang "nhấn" trong game (chế độ 1 phím). */
+    private int sentKey;
+
+    /**
+     * Game chỉ nhớ 1 phím: nhả phím nào cũng làm mất phím đang giữ, và bấm lại đúng phím đó
+     * thì game bỏ qua. Nên chỉ gửi khi phím trên cùng thay đổi: nhả phím cũ TRƯỚC rồi mới bấm phím mới.
+     */
+    private void syncSingle() {
+        int top = held.isEmpty() ? 0 : held.get(held.size() - 1);
+        if (top == sentKey) return;
+        if (sentKey != 0) EventLoop.get().keyUp(sentKey);
+        if (top != 0) EventLoop.get().keyDown(top);
+        sentKey = top;
     }
 
     void releaseAll() {
@@ -507,6 +520,11 @@ final class GameView extends View {
         owner.clear();
         stickKeys.clear();
         held.clear();
+        if (singleKey && sentKey != 0) {
+            EventLoop.get().keyUp(sentKey);
+            sentKey = 0;
+            java.util.Arrays.fill(keyCount, 0);
+        }
         for (int i = 0; i < keyCount.length; i++) {
             if (keyCount[i] > 0) {
                 int key = i <= 10 ? -i : i - 11 + 35;
@@ -573,11 +591,21 @@ final class GameView extends View {
         if (d > lim) { dx *= lim / d; dy *= lim / d; }
         k.knobX = cx + dx;
         k.knobY = cy + dy;
-        if (d < r * 0.22f) return new int[0];
+        if (d < r * 0.16f) { k.lastDir = 0; return new int[0]; }
         if (fourWay) {
             float ddx = x - cx, ddy = y - cy;
-            if (Math.abs(ddx) >= Math.abs(ddy)) return new int[]{ddx > 0 ? K_RIGHT : K_LEFT};
-            return new int[]{ddy > 0 ? K_DOWN : K_UP};
+            float ax = Math.abs(ddx), ay = Math.abs(ddy);
+            // giữ hướng đang đi cho tới khi lệch rõ sang trục kia (tránh giật ở góc chéo)
+            if (k.lastDir == K_LEFT || k.lastDir == K_RIGHT) {
+                if (ay > ax * 1.35f) k.lastDir = ddy > 0 ? K_DOWN : K_UP;
+                else k.lastDir = ddx > 0 ? K_RIGHT : K_LEFT;
+            } else if (k.lastDir == K_UP || k.lastDir == K_DOWN) {
+                if (ax > ay * 1.35f) k.lastDir = ddx > 0 ? K_RIGHT : K_LEFT;
+                else k.lastDir = ddy > 0 ? K_DOWN : K_UP;
+            } else {
+                k.lastDir = ax >= ay ? (ddx > 0 ? K_RIGHT : K_LEFT) : (ddy > 0 ? K_DOWN : K_UP);
+            }
+            return new int[]{k.lastDir};
         }
         double ang = Math.toDegrees(Math.atan2(-(y - cy), x - cx));
         if (ang < 0) ang += 360;
@@ -632,6 +660,7 @@ final class GameView extends View {
     private void endControl(Controls.Ctl k, int pid, boolean cancel) {
         k.down = false;
         if (k.joystick) {
+            k.lastDir = 0;
             int[] old = stickKeys.get(pid);
             if (old != null) for (int key : old) release(key);
             stickKeys.remove(pid);

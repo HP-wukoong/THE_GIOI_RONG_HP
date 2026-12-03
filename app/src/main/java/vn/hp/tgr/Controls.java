@@ -58,6 +58,7 @@ final class Controls {
         // trạng thái chạy
         boolean down;
         float knobX, knobY;
+        int lastDir;
 
         Ctl copy() {
             Ctl c = new Ctl();
