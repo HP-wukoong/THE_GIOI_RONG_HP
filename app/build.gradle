@@ -1,0 +1,71 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+// Khóa ký cố định (repo private): keystore/hp.jks. Secret HP_KEYSTORE (nếu có) được ưu tiên.
+def ksProps = new Properties()
+def ksPropFile = rootProject.file("keystore/ks.properties")
+if (ksPropFile.exists()) ksPropFile.withInputStream { ksProps.load(it) }
+def ksFile = System.getenv("HP_KEYSTORE") ? file(System.getenv("HP_KEYSTORE")) : rootProject.file("keystore/hp.jks")
+def ksPass = System.getenv("HP_KS_PASS") ?: ksProps.getProperty("storePassword")
+def ksAlias = System.getenv("HP_KEY_ALIAS") ?: ksProps.getProperty("keyAlias")
+
+android {
+    namespace 'vn.hp.tgr'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'vn.hp.thegioirong'
+        minSdk 24
+        targetSdk 35
+        versionCode runNo
+        versionName "1.0." + runNo
+    }
+
+    signingConfigs {
+        hp {
+            if (ksFile != null && ksFile.exists()) {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig = ((ksFile != null && ksFile.exists()) ? signingConfigs.hp : signingConfigs.debug)
+        }
+        debug {
+            if (ksFile != null && ksFile.exists()) signingConfig = signingConfigs.hp
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    androidResources {
+        noCompress 'mid'
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/**']
+        }
+    }
+}
+
+dependencies {
+    implementation files('libs/game.jar')
+}
