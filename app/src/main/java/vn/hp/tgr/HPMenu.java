@@ -113,7 +113,7 @@ final class HPMenu {
 
         section(root, "MUA TRANG BỊ");
         root.addView(small("• Có tiền thì vào Menu game → cửa hàng / thợ rèn mua & rèn trang bị như bình thường.\n"
-                + "• Mục \"Cheat Game\" trong Menu game (tiền, level, X5 exp, ô túi đồ, God Stone) dùng được miễn phí."));
+                + "• Mục \"Cheat Game\" trong Menu game nhận ngay, không còn hộp thoại SMS của bản crack."));
 
         section(root, "TỐC ĐỘ");
         choice(root, "Tốc độ game", new String[]{"Chậm", "Thường", "Nhanh", "Rất nhanh"},
@@ -158,7 +158,8 @@ final class HPMenu {
                 + "• 4 nút sét: kỹ năng gán ở phím 1 / 3 / 7 / 9 (gán trong Menu game → Kỹ năng)\n"
                 + "• Lọ đỏ / xanh: vật phẩm nhanh ★ / # (số = số lượng còn)\n"
                 + "• Cánh rồng: biến hình (phím 0) · ≡ Menu/Chọn · ↶ Quay lại · ⚙ bảng này\n"
-                + "• Ở menu game: cần = chọn mục, nút kiếm = OK\n"
+                + "• Chạm thẳng vào chữ trên màn: lời thoại = qua câu, \"Đồng Ý / Quay Lại\" = bấm nút đó,\n"
+                + "  mục trong danh sách = chọn mục đó · Ở menu cũng dùng cần + nút kiếm (OK) được\n"
                 + "• Tay cầm Bluetooth / bàn phím: WASD, J đánh, Q/E phím mềm, 0–9"));
 
         Button close = btn("▶  TIẾP TỤC CHƠI", this::close);

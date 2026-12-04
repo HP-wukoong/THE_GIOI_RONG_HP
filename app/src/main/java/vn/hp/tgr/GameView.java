@@ -688,6 +688,7 @@ final class GameView extends View {
                 if (k != null && !k.down) beginControl(k, pid, x, y);
                 else if (gamePointer < 0 && gameRect.contains(x, y)) {
                     gamePointer = pid;
+                    tapX = x; tapY = y; tapT = System.currentTimeMillis();
                     EventLoop.get().pointer(0, gx(x), gy(y));
                 }
                 break;
@@ -711,7 +712,12 @@ final class GameView extends View {
                 }
                 if (pid == gamePointer) {
                     gamePointer = -1;
-                    EventLoop.get().pointer(2, gx(e.getX(ai)), gy(e.getY(ai)));
+                    float ux = e.getX(ai), uy = e.getY(ai);
+                    EventLoop.get().pointer(2, gx(ux), gy(uy));
+                    if (act != MotionEvent.ACTION_CANCEL && Math.hypot(ux - tapX, uy - tapY) < dp(18)
+                            && System.currentTimeMillis() - tapT < 700) {
+                        tapGame(gx(tapX), gy(tapY));
+                    }
                 }
                 if (act != MotionEvent.ACTION_POINTER_UP) {
                     for (int i = owner.size() - 1; i >= 0; i--) endControl(owner.valueAt(i), owner.keyAt(i), true);
@@ -723,6 +729,21 @@ final class GameView extends View {
         }
         invalidate();
         return true;
+    }
+
+    // ---- chạm thẳng vào lựa chọn trên màn game ----
+    private float tapX, tapY;
+    private long tapT;
+
+    private void tapGame(int x, int y) {
+        int[] keys = vn.hp.tgr.core.TapSelect.resolve(x, y);
+        if (keys == null || keys.length == 0) return;
+        haptic();
+        for (int i = 0; i < keys.length; i++) {
+            final int k = keys[i];
+            main.postDelayed(() -> press(k), i * 150L);
+            main.postDelayed(() -> release(k), i * 150L + 80);
+        }
     }
 
     // ---- chế độ chỉnh nút ----

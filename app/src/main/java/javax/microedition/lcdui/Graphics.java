@@ -257,6 +257,12 @@ public class Graphics {
         else if ((anchor & BOTTOM) != 0) y -= wh[1];
         else if ((anchor & VCENTER) != 0) y -= wh[1] / 2;
         blit(px, wh[0], wh[1], 0, 0, wh[0], wh[1], 0, x + tx, y + ty, wh[0], wh[1]);
+        if (buf == vn.hp.tgr.core.TextMap.target() || (bw == vn.hp.tgr.core.EventLoop.W && bh == vn.hp.tgr.core.EventLoop.H)) {
+            // ghi lại chữ đã vẽ lên màn (chỉ phần nằm trong vùng cắt) để chạm chọn được
+            int ax = Math.max(x + tx, cx), ay = Math.max(y + ty, cy);
+            int bx = Math.min(x + tx + wh[0], cx + cw), by = Math.min(y + ty + wh[1], cy + ch);
+            if (bx > ax && by > ay) vn.hp.tgr.core.TextMap.add(s, ax, ay, bx - ax, by - ay, color & 0xFFFFFF);
+        }
     }
 
     public void drawSubstring(String s, int off, int len, int x, int y, int anchor) {

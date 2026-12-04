@@ -25,6 +25,9 @@ CALL_RULES = [
     # Quái chết (o.b(int,int)): rơi đồ x.a(o) và cộng EXP t.a(int,boolean)
     ("o", "b(II)Z", "x", "a", "(Lo;)V", HOOK, "loot", "(Ljava/lang/Object;Ljava/lang/Object;)V", 0xB8),
     ("o", "b(II)Z", "t", "a", "(IZ)V", HOOK, "exp", "(Ljava/lang/Object;IZ)V", 0xB8),
+    # Hộp thoại mua qua SMS của bản crack ("Nhận ngay... Craker:Matran999 Đã gửi...") -> bỏ hẳn,
+    # coi như đã đồng ý (miễn phí): d.a(chỉ số, mã, giá, loại) luôn trả true, không hiện gì.
+    ("*", None, "d", "a", "(ILjava/lang/String;II)Z", HOOK, "sms", "(Ljava/lang/Object;ILjava/lang/String;II)Z", 0xB8),
     # Nhặt đồ dưới đất (d.a(...)): t.a(id, loại, số lượng, hiện chữ)
     ("d", "a(IIIILo;ZLaa;I)Lo;", "t", "a", "(IIIZ)Z", HOOK, "pickup", "(Ljava/lang/Object;IIIZ)Z", 0xB8),
 ]
@@ -33,6 +36,11 @@ CALL_RULES = [
 STRING_RULES = {
     "OPENITVN.NET": "Ho\u00e0i Ph\u00fac",
     "Matran999@Gmail.com": "B\u1ea3n HP - Ho\u00e0i Ph\u00fac",
+}
+
+# Thay một đoạn bên trong hằng chuỗi (mọi chuỗi có chứa đoạn đó)
+SUBSTRING_RULES = {
+    "Matran999": "Ho\u00e0i Ph\u00fac",
 }
 
 SLOT_RULES = []
@@ -240,8 +248,14 @@ def patch_class(name, data, log):
     for i, e in enumerate(list(cf.cp)):
         if e and e[0] == 8:
             txt = cf.utf(e[1])
-            if txt in STRING_RULES and i < len(cf.off):
-                u = cf.add_utf(STRING_RULES[txt])
+            new = STRING_RULES.get(txt)
+            if new is None and any(k in txt for k in SUBSTRING_RULES):
+                new = txt
+                for k, v in SUBSTRING_RULES.items():
+                    new = new.replace(k, v)
+            if new is not None and i < len(cf.off):
+                STRING_RULES.setdefault(txt, new)
+                u = cf.add_utf(new)
                 o = cf.off[i]
                 buf[o + 1:o + 3] = struct.pack(">H", u)
                 changed += 1

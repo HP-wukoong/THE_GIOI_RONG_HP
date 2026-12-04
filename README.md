@@ -10,6 +10,8 @@ Dựng lại game J2ME **Thế Giới Rồng – Tình Yêu Và Thù Hận** (In
 - Nút cảm ứng kiểu game online: cần di chuyển 4 hướng, kiếm (đánh), đánh liên tục, 4 kỹ năng (phím 1/3/7/9), 2 vật phẩm nhanh ★/# có số lượng, biến hình rồng, Menu/Quay lại, ⚙.
 - Chỉnh nút tự do: kéo, 2 ngón phóng to/thu nhỏ, độ mờ, gán chức năng, thêm/nhân bản/xóa, về mặc định.
 - Bảng ⚙ HP: tỉ lệ & số món quái rơi, vàng ×, số lượng vật phẩm ×, EXP ×, chỉnh vàng/Hp/Str/Vit/Agi, điểm tiềm năng, bất tử, Mp đầy, khóa tiền, tốc độ game, lưu ngay.
+- Chạm thẳng vào chữ trên màn để chọn: lời thoại, Đồng Ý / Quay Lại, mục trong danh sách.
+- Bỏ hộp thoại "mua qua SMS" của bản crack (Cheat Game, hồi sinh, mở rương... nhận ngay, miễn phí).
 - Bỏ kiểm tra chống giả lập của bản crack, đổi logo/chữ WapTai·OPENITVN sang "Hoài Phúc".
 
 ## Cấu trúc

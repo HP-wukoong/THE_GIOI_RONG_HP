@@ -178,6 +178,14 @@ public class DesktopRun extends Platform {
                 System.out.println("exp...");
                 vn.hp.tgr.core.Hook.exp(pl, 100, false);
                 System.out.println("done");
+            } else if (cmd.startsWith("tap ")) {
+                String[] xy = cmd.substring(4).split(",");
+                int[] keys = vn.hp.tgr.core.TapSelect.resolve(Integer.parseInt(xy[0]), Integer.parseInt(xy[1]));
+                System.out.println("tap -> " + java.util.Arrays.toString(keys));
+                if (keys != null) for (int k : keys) { ev.keyDown(k); Thread.sleep(70); ev.keyUp(k); Thread.sleep(120); }
+            } else if (cmd.equals("texts")) {
+                for (vn.hp.tgr.core.TextMap.Item t : vn.hp.tgr.core.TapSelect.lines())
+                    System.out.println("  T[" + t.text + "] x=" + t.x + " y=" + t.y + " w=" + t.w + " h=" + t.h + " c=" + Integer.toHexString(t.color));
             } else if (cmd.equals("cheat")) {
                 System.out.println("money=" + vn.hp.tgr.core.Cheat.money() + " hp=" + vn.hp.tgr.core.Cheat.hp() + "/" + vn.hp.tgr.core.Cheat.hpMax()
                         + " mp=" + vn.hp.tgr.core.Cheat.mp() + " lv=" + vn.hp.tgr.core.Cheat.level() + " str=" + vn.hp.tgr.core.Cheat.str()

@@ -21,6 +21,14 @@ public final class Hook {
         return Platform.get().openResource(path);
     }
 
+    /**
+     * Thay hộp thoại "mua qua SMS" của bản crack: không hiện hộp thoại, coi như đã đồng ý (miễn phí).
+     * Dùng cho mục Cheat Game, hồi sinh, mở rương, mở khóa chương...
+     */
+    public static boolean sms(Object world, int idx, String code, int price, int type) {
+        return true;
+    }
+
     /** Thay một lời gọi không cần thiết (vd. kiểm tra chống giả lập). */
     public static void skip(Object o) { }
 

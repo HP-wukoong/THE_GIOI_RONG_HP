@@ -78,11 +78,13 @@ public final class EventLoop implements Runnable {
         if (d instanceof Canvas) {
             g.reset();
             if (clearBeforePaint) java.util.Arrays.fill(frame, 0xFF000000);
+            TextMap.beginFrame(frame);
             try {
                 ((Canvas) d).callPaint(g);
             } catch (Throwable t) {
                 t.printStackTrace();
             }
+            TextMap.endFrame();
             Platform.get().present(frame, W, H);
         }
         synchronized (paintLock) {
